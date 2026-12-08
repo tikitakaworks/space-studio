@@ -287,6 +287,34 @@
   .progress i{display:block; height:100%; background:var(--accent); transition:width .3s ease}
   .empty-deck{padding:40px 0; text-align:center; color:var(--muted); font-size:13.5px}
 
+  /* ---------- gallery ---------- */
+  .chips{display:flex; gap:8px; flex-wrap:wrap; padding:2px 0 18px}
+  .chip{padding:9px 15px; border-radius:999px; border:1px solid var(--line); background:var(--card); font-size:13px; font-weight:650}
+  .chip[aria-current]{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+  .gal-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+  @media (min-width:720px){ .gal-grid{grid-template-columns:repeat(3,1fr); gap:16px} }
+  .gal-item{position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--line); background:var(--card); padding:0; display:block; text-align:left; transition:transform .18s}
+  .gal-item:active{transform:scale(.99)}
+  .gal-item img{display:block; width:100%; aspect-ratio:4/5; object-fit:cover; background:var(--papertop)}
+  .gal-item .pin{position:absolute; top:10px; right:10px; background:rgba(255,255,255,.92); color:#243642; font-size:10.5px; font-weight:700; letter-spacing:.02em; padding:5px 9px; border-radius:7px}
+  .gal-item .lab{position:absolute; inset:auto 0 0 0; padding:30px 14px 12px; background:linear-gradient(transparent, rgba(8,14,18,.78)); color:#fff; font-size:13.5px; font-weight:650; display:flex; gap:8px; align-items:baseline}
+  .gal-item .lab span{font-size:11px; opacity:.72; font-weight:500; letter-spacing:.06em; text-transform:uppercase}
+  .lightbox{position:fixed; inset:0; z-index:80; background:rgba(8,12,15,.96); display:none; flex-direction:column}
+  .lightbox.on{display:flex}
+  .lb-top{display:flex; align-items:center; gap:12px; padding:calc(env(safe-area-inset-top) + 12px) 16px 10px; color:#fff}
+  .lb-title b{display:block; font-size:15px}
+  .lb-title span{font-size:12px; opacity:.7}
+  .lb-btn{border:1px solid rgba(255,255,255,.28); color:#fff; background:transparent; padding:9px 15px; border-radius:999px; font-size:13px; font-weight:650}
+  .lb-btn.solid{background:#fff; color:#152430; border-color:#fff}
+  .lb-stage{position:relative; flex:1; min-height:0; display:grid; place-items:center; padding:0 8px}
+  .lb-stage img{max-width:100%; max-height:100%; object-fit:contain; border-radius:10px}
+  .lb-nav{position:absolute; top:50%; transform:translateY(-50%); width:42px; height:42px; border-radius:50%; background:rgba(255,255,255,.14); color:#fff; font-size:17px; display:grid; place-items:center}
+  .lb-nav.prev{left:10px} .lb-nav.next{right:10px}
+  .lb-panel{padding:10px 16px calc(env(safe-area-inset-bottom) + 14px); color:#fff}
+  .lb-row{display:flex; align-items:center; gap:8px}
+  .lb-row #lbCount{font-size:12px; opacity:.7; font-variant-numeric:tabular-nums}
+  .lb-prompt{margin-top:10px; max-height:30vh; overflow:auto; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:12px 14px; font-size:12.5px; line-height:1.65; white-space:pre-wrap; color:#e9eef2; text-align:left}
+
   /* ---------- toast ---------- */
   .toast{
     position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 26px); transform:translate(-50%,16px);
@@ -301,8 +329,8 @@
 <header class="mast" id="mast">
   <div class="brand"><b>Studio</b><span>공간 연출 스튜디오</span></div>
   <div class="grow"></div>
+  <button class="pill" id="toGallery" hidden>사례집</button>
   <button class="pill" id="toStudio" hidden>스튜디오</button>
-  <button class="pill" id="toDeck" hidden>슬라이드</button>
   <button class="pill solid" id="toCover">처음</button>
 </header>
 
@@ -313,10 +341,10 @@
       <div>
         <div class="cover-word">Product staging</div>
         <h1>공간 연출<br><em>Studio.</em></h1>
-        <p class="sub">상품 <b>누끼 사진 한 장</b>이면, 거실부터 바닷가까지 <b>아홉 개의 공간</b>이 열립니다. 끌어서 위치만 잡고 그대로 저장하세요.</p>
+        <p class="sub">상품 사진 한 장이 <b>아홉 개의 공간</b>에서 광고처럼 바뀝니다. AI로 만든 연출 사례와 <b>그대로 쓸 수 있는 프롬프트</b>, 그리고 직접 합성해 보는 스튜디오까지.</p>
         <div class="cover-cta">
-          <button class="btn primary" id="openStudio">스튜디오 열기 <span aria-hidden="true">→</span></button>
-          <button class="btn ghost" id="openDeck">슬라이드로 보기</button>
+          <button class="btn primary" id="openGallery">사례집 보기 <span aria-hidden="true">→</span></button>
+          <button class="btn ghost" id="openStudio">스튜디오에서 직접 해보기</button>
         </div>
         <ul class="steps">
           <li><i>01</i><span>투명 배경 PNG(누끼)를 올립니다 — 예시 상품으로 먼저 해봐도 돼요.</span></li>
@@ -375,31 +403,45 @@
   </div>
 </section>
 
-<!-- ============ DECK ============ -->
-<section class="screen" id="screenDeck">
-  <div class="deck">
-    <aside class="deck-nav">
-      <div class="nav-head">
-        <span></span>
-        <b>공간 연출 스튜디오</b>
-        <p>누끼 사진 한 장으로 만든<br>아홉 개의 공간</p>
-      </div>
-      <nav class="nav-scroll" id="deckNav" aria-label="공간 목차"></nav>
-    </aside>
-    <div class="deck-main">
-      <div class="topline"><span id="partName">사진 한 장으로 배우는 공간 연출</span><span id="position">1 / 10</span></div>
-      <div class="deck-title"><span class="num" id="number">00</span><div><h1 id="title">원본</h1><div class="alias" id="alias">original</div></div></div>
-      <div id="slideBody"></div>
-      <div class="deck-foot">
-        <span class="keys">← → 로 이동</span>
-        <button class="nav-btn" id="deckFull">전체 화면</button>
-        <button class="nav-btn" id="prev">← 이전</button>
-        <button class="nav-btn solid" id="next">다음 →</button>
-      </div>
-      <div class="progress"><i id="progressBar" style="width:10%"></i></div>
+<!-- ============ GALLERY ============ -->
+<section class="screen" id="screenGallery">
+  <div class="wrap">
+    <div class="bar">
+      <h2>사례집</h2>
+      <span class="note">AI로 만든 공간 연출 — 프롬프트까지 그대로 복사할 수 있어요</span>
+      <div class="grow"></div>
+      <button class="pill" id="galToStudio">스튜디오에서 직접</button>
     </div>
+    <div class="chips" id="galChips"></div>
+    <div class="gal-grid" id="galGrid"></div>
+    <p class="note" style="color:var(--muted);font-size:12.5px;line-height:1.6;margin:18px 2px 0">
+      이미지를 누르면 크게 보고 <b>프롬프트를 복사</b>할 수 있어요. 내 상품 사진과 함께 ChatGPT · Gemini · Midjourney에 붙여넣으면 같은 연출이 나옵니다.
+    </p>
   </div>
 </section>
+
+<!-- ============ LIGHTBOX ============ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="연출 크게 보기">
+  <div class="lb-top">
+    <div class="lb-title"><b id="lbName">거실</b><span id="lbProduct">예시 상품</span></div>
+    <div class="grow" style="flex:1"></div>
+    <button class="lb-btn" id="lbClose">닫기</button>
+  </div>
+  <div class="lb-stage">
+    <button class="lb-nav prev" id="lbPrev" aria-label="이전">←</button>
+    <img id="lbImg" alt="">
+    <button class="lb-nav next" id="lbNext" aria-label="다음">→</button>
+  </div>
+  <div class="lb-panel">
+    <div class="lb-row">
+      <span id="lbCount">1 / 9</span>
+      <div style="flex:1"></div>
+      <button class="lb-btn" id="lbPromptToggle">프롬프트 보기</button>
+      <button class="lb-btn solid" id="lbCopy">프롬프트 복사</button>
+    </div>
+    <div class="lb-prompt" id="lbPrompt" hidden></div>
+  </div>
+</div>
 
 <!-- ============ EDITOR SHEET ============ -->
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -568,7 +610,6 @@ async function prepareProduct(raw, name, persist){
   }
   paintProductBar();
   renderGrid();
-  if ($('#screenDeck').classList.contains('on')) renderDeck();
   return state.product;
 }
 function autoKey(canvas){
@@ -898,96 +939,122 @@ function zipStore(files){
   return new Blob([...parts, ...central, end], {type:'application/zip'});
 }
 
-/* ---------- deck ---------- */
-function buildNav(){
-  const nav = $('#deckNav');
-  nav.textContent = '';
-  SPACES.forEach((sp, i)=>{
-    const b = el('button', {onclick:()=>goSlide(i+1)},
-      el('span', {class:'n', text:String(i+1).padStart(2,'0')}),
-      el('span', {class:'t', text:sp.name}));
-    nav.append(b);
+/* ---------- gallery ---------- */
+const GALLERY = [
+  {
+    id: 'sample',
+    name: '프로스트 세럼 병',
+    note: '예시 상품',
+    scenes: [
+      {id:"living", name:"거실", en:"Living room", file:'gallery/sample/living.jpg', prompt:"Place this product on a sculptural travertine side table in a sunlit modern living room. Cinematic window light with volumetric rays and long soft shadows, warm luxury color grade, shallow depth of field, dramatic commercial product photography, 4:5 vertical, no text."},
+      {id:"kitchen", name:"부엌", en:"Kitchen", file:'gallery/sample/kitchen.jpg', prompt:"Place this product on a white marble kitchen counter in the morning. Soft directional sunlight, faint steam in the air, blurred minimal kitchen behind, shallow depth of field, luxury product advertising, 4:5 vertical, no text."},
+      {id:"bedroom", name:"방", en:"Bedroom", file:'gallery/sample/bedroom.jpg', prompt:"Place this product on a wooden nightstand beside linen bedding in a calm bedroom. Warm afternoon light through sheer curtains, cozy premium mood, shallow depth of field, 4:5 vertical, no text."},
+      {id:"entry", name:"현관", en:"Entryway", file:'gallery/sample/entry.jpg', prompt:"Place this product on a walnut console in a minimal entryway. Warm downlight on the wall, soft mirror reflection, elegant quiet mood, 4:5 vertical, no text."},
+      {id:"bathroom", name:"화장실", en:"Bathroom", file:'gallery/sample/bathroom.jpg', prompt:"Place this product on a beige marble bathroom counter. Diffused spa light, water droplets on glass, stone tile wall, calm luxury, 4:5 vertical, no text."},
+      {id:"cafe", name:"카페", en:"Cafe", file:'gallery/sample/cafe.jpg', prompt:"Place this product on a wooden cafe table by a large window. Warm pendant lights bokeh in the background, late afternoon light, coffee-shop mood, 4:5 vertical, no text."},
+      {id:"park", name:"공원", en:"Park", file:'gallery/sample/park.jpg', prompt:"Place this product on a wooden park bench. Dappled sunlight through green leaves, soft bokeh, fresh airy mood, 4:5 vertical, no text."},
+      {id:"beach", name:"바닷가", en:"Beach", file:'gallery/sample/beach.jpg', prompt:"Place this product on wet reflective sand at golden hour with a wave splashing behind it. Sea spray frozen mid-air, backlit sun flare, high-speed commercial photography, 4:5 vertical, no text."},
+      {id:"mountain", name:"산", en:"Mountain", file:'gallery/sample/mountain.jpg', prompt:"Place this product on a flat rock ledge with misty mountain ridges behind. Pale morning light, quiet cinematic mood, 4:5 vertical, no text."}
+    ]
+  }
+];
+let galProduct = 0, lbScene = 0;
+
+function renderGallery(){
+  const chips = $('#galChips');
+  chips.textContent = '';
+  GALLERY.forEach((p, i)=>{
+    const b = el('button', {class:'chip', onclick:()=>{ galProduct = i; renderGallery(); }}, el('span', {text:p.name}));
+    if (i === galProduct) b.setAttribute('aria-current','true');
+    chips.append(b);
   });
-  const original = el('button', {onclick:()=>goSlide(0)},
-    el('span', {class:'n', text:'00'}), el('span', {class:'t', text:'원본'}));
-  nav.prepend(original);
+  const p = GALLERY[galProduct];
+  const grid = $('#galGrid');
+  grid.textContent = '';
+  if (!p) return;
+  p.scenes.forEach((s, i)=>{
+    grid.append(el('button', {class:'gal-item', onclick:()=>openLightbox(i)},
+      el('img', {src:s.file, alt:s.name + ' 연출', loading:'lazy', onerror:function(){ this.style.opacity='0'; }}),
+      el('span', {class:'pin', text:'프롬프트'}),
+      el('div', {class:'lab'}, el('span', {text:s.name}), el('span', {text:s.en}))));
+  });
 }
-function renderDeck(){
-  buildNav();
-  goSlide(state.current);
+function openLightbox(i){
+  const p = GALLERY[galProduct];
+  if (!p) return;
+  lbScene = Math.max(0, Math.min(p.scenes.length - 1, i));
+  $('#lightbox').classList.add('on');
+  document.body.classList.add('locked');
+  showScene();
 }
-function goSlide(index){
-  const total = SPACES.length + 1;
-  state.current = Math.max(0, Math.min(total-1, index));
-  const nav = [...$('#deckNav').children];
-  nav.forEach((b,i)=> i === state.current ? b.setAttribute('aria-current','step') : b.removeAttribute('aria-current'));
-  $('#position').textContent = `${state.current + 1} / ${total}`;
-  $('#progressBar').style.width = `${(state.current + 1) / total * 100}%`;
-  $('#prev').disabled = state.current === 0;
-  $('#next').disabled = state.current === total - 1;
-
-  const body = $('#slideBody');
-  body.textContent = '';
-  const p = state.product;
-
-  if (! p){
-    $('#number').textContent = '00';
-    $('#title').textContent = '원본';
-    $('#alias').textContent = 'original';
-    body.append(el('div', {class:'empty-deck', text:'스튜디오에서 상품 사진을 먼저 올려 주세요.'}));
-    return;
-  }
-
-  if (state.current === 0){
-    const sp = SPACES[0];
-    $('#number').textContent = '00';
-    $('#title').textContent = '원본';
-    $('#alias').textContent = 'original';
-    const card = el('div', {class:'photo'}, el('span', {class:'tag', text:'원본'}), el('img', {src:p.dataUrl, alt:'상품 원본'}));
-    body.append(el('div', {class:'slide'}, card));
-    return;
-  }
-
-  const sp = SPACES[state.current - 1];
-  const set = getSet(sp);
-  $('#number').textContent = String(state.current).padStart(2,'0');
-  $('#title').textContent = sp.name + ' 연출';
-  $('#alias').textContent = sp.en + ' · ' + sp.scene;
-
-  const left = el('div', {class:'photo thumb'}, el('span', {class:'tag', text:'원본'}), el('img', {src:p.dataUrl, alt:'상품 원본'}));
-  const cv = el('canvas'); cv.width = 900; cv.height = 1125;
-  composite(cv.getContext('2d'), 900, 1125, sp, set);
-  const right = el('div', {class:'photo result veiled'}, el('span', {class:'tag', text:'공간 연출'}), cv,
-    el('button', {class:'reveal', onclick:()=>{
-      right.classList.add('shown');
-      right.classList.remove('veiled');
-    }},
-      el('span', {class:'plus', text:'+'}),
-      el('span', {class:'q', text:'이 공간에서 어떻게 보일까요?'}),
-      el('span', {class:'cta', text:'눌러서 결과 보기'})));
-  body.append(el('div', {class:'slide'}, left, right));
+function showScene(){
+  const p = GALLERY[galProduct];
+  const s = p.scenes[lbScene];
+  $('#lbImg').src = s.file;
+  $('#lbImg').alt = s.name + ' 연출';
+  $('#lbName').textContent = s.name;
+  $('#lbProduct').textContent = p.name;
+  $('#lbCount').textContent = (lbScene + 1) + ' / ' + p.scenes.length;
+  const box = $('#lbPrompt');
+  box.textContent = s.prompt;
+  box.hidden = true;
+  $('#lbPromptToggle').textContent = '프롬프트 보기';
+}
+function closeLightbox(){
+  $('#lightbox').classList.remove('on');
+  document.body.classList.remove('locked');
+}
+function stepScene(d){
+  const p = GALLERY[galProduct];
+  if (!p) return;
+  lbScene = (lbScene + d + p.scenes.length) % p.scenes.length;
+  showScene();
+}
+async function copyText(text){
+  try{
+    if (navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); return true; }
+  }catch(e){}
+  try{
+    const f = document.createElement('textarea');
+    f.value = text; f.style.position = 'fixed'; f.style.opacity = '0';
+    document.body.append(f); f.select();
+    const ok = document.execCommand('copy'); f.remove(); return ok;
+  }catch(e){ return false; }
 }
 
 /* ---------- screens ---------- */
 function show(name){
-  ['Cover','Studio','Deck'].forEach(n=>{
+  ['Cover','Studio','Gallery'].forEach(n=>{
     $('#screen' + n).classList.toggle('on', n === name);
   });
   const isCover = name === 'Cover';
   $('#toStudio').hidden = isCover;
-  $('#toDeck').hidden = isCover;
+  $('#toGallery').hidden = isCover;
   $('#toCover').hidden = isCover;
   window.scrollTo({top:0, behavior:'instant'});
   if (name === 'Studio') renderGrid();
-  if (name === 'Deck') renderDeck();
+  if (name === 'Gallery') renderGallery();
 }
 
 /* ---------- wiring ---------- */
 $('#openStudio').onclick = ()=>show('Studio');
-$('#openDeck').onclick = ()=>show('Deck');
+$('#openGallery').onclick = ()=>show('Gallery');
 $('#toStudio').onclick = ()=>show('Studio');
-$('#toDeck').onclick = ()=>show('Deck');
+$('#toGallery').onclick = ()=>show('Gallery');
 $('#toCover').onclick = ()=>show('Cover');
+$('#galToStudio').onclick = ()=>show('Studio');
+$('#lbClose').onclick = closeLightbox;
+$('#lbPrev').onclick = ()=>stepScene(-1);
+$('#lbNext').onclick = ()=>stepScene(1);
+$('#lbPromptToggle').onclick = ()=>{
+  const box = $('#lbPrompt');
+  box.hidden = !box.hidden;
+  $('#lbPromptToggle').textContent = box.hidden ? '프롬프트 보기' : '프롬프트 감추기';
+};
+$('#lbCopy').onclick = async ()=>{
+  const ok = await copyText($('#lbPrompt').textContent);
+  toast(ok ? '프롬프트를 복사했어요' : '복사가 안 됐어요 — 길게 눌러 복사해 주세요');
+};
 
 function uploadError(err){
   const box = $('#uploadErr');
@@ -1068,8 +1135,6 @@ $('#sheetNext').onclick = ()=>{ if (editing < SPACES.length - 1) { persistSpace(
   r.addEventListener('change', ()=>{ if (editing >= 0) persistSpace(editing); });
 });
 
-$('#prev').onclick = ()=>goSlide(state.current - 1);
-$('#next').onclick = ()=>goSlide(state.current + 1);
 $('#deckFull').onclick = async ()=>{
   try{
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -1077,11 +1142,10 @@ $('#deckFull').onclick = async ()=>{
   }catch(e){ toast('이 화면에서는 전체 화면을 쓸 수 없어요'); }
 };
 document.addEventListener('keydown', e=>{
-  if (! $('#screenDeck').classList.contains('on')) return;
-  if (e.altKey || e.ctrlKey || e.metaKey) return;
-  if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
-  if (e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); goSlide(state.current + 1); }
-  if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); goSlide(state.current - 1); }
+  if (! $('#lightbox').classList.contains('on')) return;
+  if (e.key === 'Escape'){ closeLightbox(); return; }
+  if (e.key === 'ArrowRight'){ e.preventDefault(); stepScene(1); }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); stepScene(-1); }
 });
 window.addEventListener('scroll', ()=>{
   $('#mast').classList.toggle('scrolled', window.scrollY > 6);
@@ -1104,7 +1168,7 @@ window.addEventListener('scroll', ()=>{
     }
   }catch(e){}
   if (state.product){ paintProductBar(); renderGrid(); }
-  buildNav();
+  renderGallery();
 })();
 </script>
 </body>
