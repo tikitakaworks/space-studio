@@ -1,0 +1,1111 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f1e7">
+<meta name="description" content="상품 누끼 사진 한 장으로 거실·부엌·방·현관·화장실·카페·공원·바닷가·산 연출컷을 만드는 무료 스튜디오. 사진은 서버로 전송되지 않고 브라우저 안에서만 처리됩니다.">
+<meta property="og:title" content="공간 연출 스튜디오">
+<meta property="og:description" content="상품 누끼 사진 한 장이면, 아홉 개의 공간이 열립니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f4f1e7'/%3E%3Ctext x='50' y='70' font-size='56' text-anchor='middle'%3E📸%3C/text%3E%3C/svg%3E">
+<title>공간 연출 스튜디오</title>
+<style>
+  :root{
+    --paper:#f4f1e7; --papertop:#fbf9f2; --ink:#152430; --muted:#6b7c86;
+    --accent:#ad4c2b; --line:#ded7c3; --card:#fffdf7; --shade:#0d151a;
+    --shadow:0 18px 50px -24px rgba(21,36,48,.45);
+    --r:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#0e1417; --papertop:#141c20; --ink:#eef0e7; --muted:#94a4ac;
+      --accent:#d9784e; --line:#27343b; --card:#151d21; --shade:#000;
+      --shadow:0 18px 50px -24px rgba(0,0,0,.8);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+    -webkit-font-smoothing:antialiased; font-size:15px; line-height:1.5;
+    overflow-x:hidden;
+  }
+  body.locked{overflow:hidden}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  img{max-width:100%;display:block}
+
+  /* ---------- shell ---------- */
+  .mast{
+    position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:12px;
+    padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;
+    background:color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter:saturate(1.4) blur(14px);
+    border-bottom:1px solid transparent; transition:border-color .25s;
+  }
+  .mast.scrolled{border-bottom-color:var(--line)}
+  .brand{display:flex; align-items:baseline; gap:8px; min-width:0}
+  .brand b{font-size:13px; letter-spacing:.24em; font-weight:700; text-transform:uppercase}
+  .brand span{font-size:12px; color:var(--muted); letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .mast .grow{flex:1}
+  .pill{
+    display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:999px;
+    border:1px solid var(--line); background:var(--card); font-size:13px; font-weight:600;
+    white-space:nowrap;
+  }
+  .pill.solid{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+  .pill:active{transform:translateY(1px)}
+  .screen{display:none; padding-bottom:calc(env(safe-area-inset-bottom) + 28px)}
+  .screen.on{display:block}
+
+  /* ---------- cover ---------- */
+  .cover-wrap{max-width:1120px; margin:0 auto; padding:6px 22px 0}
+  .cover-head{
+    display:grid; grid-template-columns:1fr; gap:26px; align-items:center;
+    padding:18px 0 40px;
+  }
+  @media (min-width:820px){ .cover-head{grid-template-columns:1.05fr .95fr; gap:56px; padding:46px 0 64px} }
+  .cover-word{font-size:12px; letter-spacing:.3em; text-transform:uppercase; color:var(--accent); font-weight:700}
+  .cover h1{
+    margin:14px 0 0; font-weight:200; letter-spacing:-.045em; line-height:.95;
+    font-size:clamp(46px,13vw,84px);
+  }
+  .cover h1 em{font-family:Hahmlet,serif; font-style:italic; font-weight:400; letter-spacing:-.02em; color:var(--accent)}
+  .cover .sub{margin:22px 0 0; color:var(--muted); font-size:16px; max-width:34ch; word-break:keep-all}
+  .cover .sub b{color:var(--ink); font-weight:600}
+  .cover-cta{display:flex; flex-wrap:wrap; gap:10px; margin-top:28px}
+  .btn{
+    display:inline-flex; align-items:center; gap:9px; padding:15px 26px; border-radius:999px;
+    font-weight:650; font-size:15px; border:1px solid transparent; transition:.18s;
+  }
+  .btn.primary{background:var(--ink); color:var(--paper)}
+  .btn.primary:active{transform:translateY(1px)}
+  .btn.ghost{border-color:var(--line); background:transparent}
+  .btn.small{padding:10px 16px; font-size:13.5px}
+  .steps{display:flex; flex-direction:column; gap:8px; margin:30px 0 0; padding:0; list-style:none; color:var(--muted); font-size:13.5px}
+  .steps li{display:flex; gap:10px; align-items:flex-start}
+  .steps i{font-style:normal; color:var(--accent); font-weight:700; font-variant-numeric:tabular-nums}
+
+  .stack{position:relative; height:min(74vw,430px); perspective:1200px}
+  .stack figure{
+    position:absolute; margin:0; border-radius:14px; overflow:hidden; background:var(--card);
+    box-shadow:var(--shadow); border:1px solid color-mix(in srgb,var(--line) 70%, transparent);
+    transition:transform .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .stack figure img{width:100%; height:100%; object-fit:cover}
+  .stack .s1{width:56%; aspect-ratio:4/5; left:2%; top:12%; transform:rotate(-7deg)}
+  .stack .s2{width:58%; aspect-ratio:4/5; right:0; top:0; transform:rotate(5deg)}
+  .stack .s3{width:46%; aspect-ratio:4/5; left:31%; bottom:0; transform:rotate(-1.5deg)}
+  .stack .cap{
+    position:absolute; z-index:3; left:50%; bottom:-6px; transform:translateX(-50%);
+    background:var(--ink); color:var(--paper); font-size:11.5px; letter-spacing:.12em;
+    padding:7px 13px; border-radius:999px; text-transform:uppercase; font-weight:700;
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .stack figure:hover{transform:rotate(0) translateY(-6px)}
+  }
+  .cover-foot{
+    display:grid; gap:18px; border-top:1px solid var(--line); padding:22px 0 0;
+    color:var(--muted); font-size:13px;
+  }
+  @media (min-width:700px){ .cover-foot{grid-template-columns:repeat(3,1fr); gap:30px} }
+  .cover-foot b{display:block; color:var(--ink); font-size:13.5px; margin-bottom:4px}
+
+  /* ---------- studio ---------- */
+  .wrap{max-width:1120px; margin:0 auto; padding:4px 18px 0}
+  .bar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:6px 0 16px}
+  .bar h2{margin:0; font-size:20px; font-weight:700; letter-spacing:-.02em}
+  .bar .grow{flex:1}
+  .bar .note{color:var(--muted); font-size:12.5px}
+
+  .drop{
+    border:1.5px dashed color-mix(in srgb,var(--line) 80%, var(--ink));
+    border-radius:var(--r); padding:34px 22px; text-align:center; background:
+      radial-gradient(120% 90% at 50% 0%, color-mix(in srgb,var(--papertop) 100%, transparent), transparent 70%);
+  }
+  .drop .big{font-size:17px; font-weight:650; letter-spacing:-.01em; margin:0 0 6px}
+  .drop p{margin:0 0 18px; color:var(--muted); font-size:13.5px; word-break:keep-all}
+  .drop .acts{display:flex; gap:9px; justify-content:center; flex-wrap:wrap}
+  .drop.over{border-color:var(--accent); background:color-mix(in srgb,var(--accent) 8%, transparent)}
+  .drop .err{margin:12px 0 0; color:#c0392b; font-size:12.5px; font-weight:600}
+  .drop .drophint{margin:14px 0 0; color:var(--muted); font-size:12px}
+  #fileInput{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+  label.btn,label.pill{cursor:pointer} label.pill{display:inline-flex; align-items:center}
+
+  .prodbar{
+    display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--line);
+    border-radius:14px; background:var(--card); margin-bottom:16px;
+  }
+  .prodbar .thumb{
+    width:52px; height:52px; border-radius:10px; flex:none; display:grid; place-items:center;
+    background:
+      linear-gradient(45deg, color-mix(in srgb,var(--line) 55%, transparent) 25%, transparent 25% 50%,
+      color-mix(in srgb,var(--line) 55%, transparent) 50% 75%, transparent 75%) 0 0/12px 12px,
+      var(--papertop);
+    overflow:hidden;
+  }
+  .prodbar .thumb img{width:100%; height:100%; object-fit:contain}
+  .prodbar .who{min-width:0; flex:1}
+  .prodbar .who b{display:block; font-size:14px; font-weight:650; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .prodbar .who span{font-size:12px; color:var(--muted)}
+
+  .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px}
+  @media (min-width:640px){ .grid{grid-template-columns:repeat(3,1fr)} }
+  @media (min-width:960px){ .grid{grid-template-columns:repeat(3,1fr); gap:16px} }
+  .card{
+    position:relative; border:1px solid var(--line); border-radius:15px; overflow:hidden;
+    background:var(--card); text-align:left; padding:0; box-shadow:0 12px 30px -26px rgba(21,36,48,.6);
+    transition:transform .18s, box-shadow .18s;
+  }
+  .card:active{transform:scale(.985)}
+  .card canvas{display:block; width:100%; aspect-ratio:4/5; background:var(--papertop)}
+  .card .meta{
+    position:absolute; inset:auto 0 0 0; display:flex; align-items:center; gap:8px;
+    padding:22px 12px 10px; color:#fff; font-size:13px; font-weight:650;
+    background:linear-gradient(transparent, rgba(8,14,18,.72));
+    text-shadow:0 1px 4px rgba(0,0,0,.35);
+  }
+  .card .meta .en{font-weight:500; opacity:.72; font-size:11px; letter-spacing:.08em; margin-left:auto}
+  .card .badge{
+    position:absolute; top:9px; left:9px; font-size:10.5px; letter-spacing:.06em; padding:4px 9px;
+    border-radius:999px; background:rgba(255,255,255,.9); color:#1b2b36; font-weight:700;
+  }
+
+  /* ---------- editor sheet ---------- */
+  .sheet{
+    position:fixed; inset:0; z-index:60; display:none; background:var(--paper);
+  }
+  .sheet.on{display:flex; flex-direction:column}
+  .sheet-head{
+    display:flex; align-items:center; gap:10px; padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .sheet-head .t{font-weight:700; font-size:15px}
+  .sheet-head .t small{display:block; color:var(--muted); font-weight:500; font-size:11.5px; letter-spacing:.06em}
+  .sheet-body{
+    flex:1; min-height:0; display:grid; gap:14px; padding:14px 16px 0; align-content:start;
+    overflow:auto;
+  }
+  @media (min-width:860px){
+    .sheet-body{grid-template-columns:minmax(0,1fr) 300px; max-width:1000px; margin:0 auto; width:100%; padding-top:22px}
+  }
+  .stage{
+    position:relative; border-radius:16px; overflow:hidden; background:var(--shade); box-shadow:var(--shadow);
+    touch-action:none; justify-self:center; width:100%; max-width:520px;
+  }
+  .stage canvas{display:block; width:100%; height:auto; aspect-ratio:4/5}
+  .stage .hint{
+    position:absolute; left:50%; bottom:12px; transform:translateX(-50%);
+    background:rgba(10,16,20,.6); color:#fff; font-size:11.5px; padding:6px 12px; border-radius:999px;
+    backdrop-filter:blur(6px); pointer-events:none; transition:opacity .3s;
+  }
+  .controls{display:flex; flex-direction:column; gap:16px; padding-bottom:12px}
+  .ctl label{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:7px}
+  .ctl input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:26px; background:transparent;
+  }
+  .ctl input[type=range]::-webkit-slider-runnable-track{height:4px; border-radius:99px; background:var(--line)}
+  .ctl input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--ink);
+    margin-top:-9px; box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 12%, transparent);
+  }
+  .sheet-foot{
+    display:flex; gap:9px; padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);
+    border-top:1px solid var(--line); background:var(--paper);
+  }
+  .sheet-foot .btn{flex:1; justify-content:center}
+  .sheet-foot .btn.icon{flex:none; width:52px; padding:15px 0; justify-content:center}
+  .ghostline{border-top:1px solid var(--line); margin:4px 0 0; padding-top:14px}
+
+  /* ---------- deck (classroom reader) ---------- */
+  .deck{max-width:1180px; margin:0 auto; padding:0 0 0}
+  @media (min-width:900px){ .deck{display:grid; grid-template-columns:258px minmax(0,1fr); gap:0; padding:0 18px} }
+  .deck-nav{border-right:1px solid var(--line); padding:6px 0 0}
+  @media (max-width:899px){
+    .deck-nav{border-right:0; border-bottom:1px solid var(--line); padding:0 0 10px; margin-bottom:6px}
+    .deck-nav .nav-scroll{display:flex; gap:7px; overflow-x:auto; padding:2px 16px 8px; min-width:0}
+    .deck-nav .nav-scroll button{flex:none; width:auto; border-radius:999px; padding:8px 13px; display:flex; gap:7px}
+    .deck-nav .nav-scroll button .t{white-space:nowrap}
+    .deck-nav .nav-head{padding:8px 16px 10px; display:none}
+  }
+  .nav-head{padding:18px 18px 20px}
+  .nav-head b{display:block; font-size:13px; letter-spacing:.02em}
+  .nav-head span{display:block; height:3px; width:34px; background:var(--accent); margin-bottom:14px; border-radius:2px}
+  .nav-head p{margin:8px 0 0; color:var(--muted); font-size:12.5px; line-height:1.45}
+  .nav-scroll{display:flex; flex-direction:column; gap:2px; padding:0 10px 14px}
+  .nav-scroll button{
+    display:flex; gap:9px; align-items:baseline; text-align:left; padding:10px 10px; border-radius:10px;
+    color:var(--muted); font-size:13.5px; line-height:1.35;
+  }
+  .nav-scroll button .n{font-variant-numeric:tabular-nums; font-size:12px; opacity:.6; font-weight:700}
+  .nav-scroll button[aria-current]{background:var(--ink); color:var(--paper)}
+  .nav-scroll button[aria-current] .n{opacity:.7}
+  .deck-main{padding:12px 18px 0; min-width:0}
+  .topline{display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:12px; height:26px}
+  .deck-title{display:flex; gap:16px; align-items:center; margin:4px 0 16px; min-height:64px}
+  .deck-title .num{font-size:52px; font-weight:200; letter-spacing:-.05em; color:var(--accent); line-height:1; font-variant-numeric:tabular-nums}
+  .deck-title h1{margin:0; font-size:clamp(20px,4.4vw,30px); font-weight:600; letter-spacing:-.03em; line-height:1.2}
+  .deck-title .alias{color:var(--muted); font-size:12px; letter-spacing:.12em; text-transform:uppercase; margin-top:3px}
+  .slide{display:grid; gap:12px}
+  @media (min-width:700px){ .slide{grid-template-columns:300px minmax(0,1fr); gap:16px} }
+  .photo{
+    position:relative; border:1px solid var(--line); border-radius:16px; overflow:hidden;
+    background:
+      linear-gradient(45deg, color-mix(in srgb,var(--line) 42%, transparent) 25%, transparent 25% 50%,
+      color-mix(in srgb,var(--line) 42%, transparent) 50% 75%, transparent 75%) 0 0/18px 18px,
+      var(--papertop);
+    aspect-ratio:4/5; box-shadow:0 16px 40px -30px rgba(21,36,48,.6);
+  }
+  .photo canvas,.photo img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain}
+  .photo .tag{
+    position:absolute; top:10px; left:10px; z-index:2; background:rgba(255,255,255,.94); color:#243642;
+    font-size:11px; font-weight:700; letter-spacing:.06em; padding:5px 10px; border-radius:7px;
+  }
+  .photo.result canvas{transition:filter .8s ease, opacity .8s ease}
+  .photo.result.veiled canvas{filter:blur(22px); opacity:0}
+  .photo.thumb{aspect-ratio:auto; height:82px; background:var(--card); display:grid; place-items:center}
+  .photo.thumb img{position:static; height:100%; width:auto; max-width:100%; object-fit:contain}
+  @media (min-width:700px){
+    .photo.thumb{aspect-ratio:4/5; height:auto; display:block}
+    .photo.thumb img{position:absolute; inset:0; width:100%; height:100%}
+  }
+  .reveal{
+    position:absolute; inset:0; z-index:3; display:grid; place-content:center; gap:10px; justify-items:center;
+    background:color-mix(in srgb,var(--papertop) 92%, var(--line)); color:var(--ink); text-align:center; padding:18px;
+    transition:opacity .6s ease, transform .6s ease;
+  }
+  .reveal .plus{width:46px; height:46px; border-radius:50%; display:grid; place-items:center; border:1px solid var(--line); color:var(--accent); font-size:24px; background:var(--card)}
+  .reveal .q{font-size:15px; font-weight:650; letter-spacing:-.01em}
+  .reveal .cta{font-size:12.5px; padding:9px 16px; border-radius:999px; background:var(--ink); color:var(--paper); font-weight:650}
+  .photo.result.shown .reveal{opacity:0; transform:translateY(-8px); pointer-events:none}
+  .deck-foot{display:flex; align-items:center; gap:8px; padding:16px 0 0; flex-wrap:wrap}
+  .deck-foot .keys{color:var(--muted); font-size:12px; margin-right:auto}
+  .deck-foot .nav-btn{padding:10px 16px; border:1px solid var(--line); border-radius:999px; font-size:13px; font-weight:600; background:var(--card)}
+  .deck-foot .nav-btn[disabled]{opacity:.35}
+  .deck-foot .nav-btn.solid{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+  .progress{height:2px; background:var(--line); margin:18px 0 0; border-radius:2px; overflow:hidden}
+  .progress i{display:block; height:100%; background:var(--accent); transition:width .3s ease}
+  .empty-deck{padding:40px 0; text-align:center; color:var(--muted); font-size:13.5px}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 26px); transform:translate(-50%,16px);
+    background:var(--ink); color:var(--paper); font-size:13px; padding:11px 18px; border-radius:999px;
+    z-index:90; opacity:0; pointer-events:none; transition:.25s; max-width:86vw; text-align:center;
+  }
+  .toast.on{opacity:1; transform:translate(-50%,0)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<header class="mast" id="mast">
+  <div class="brand"><b>Studio</b><span>공간 연출 스튜디오</span></div>
+  <div class="grow"></div>
+  <button class="pill" id="toStudio" hidden>스튜디오</button>
+  <button class="pill" id="toDeck" hidden>슬라이드</button>
+  <button class="pill solid" id="toCover">처음</button>
+</header>
+
+<!-- ============ COVER ============ -->
+<section class="screen on" id="screenCover">
+  <div class="cover-wrap">
+    <div class="cover-head">
+      <div>
+        <div class="cover-word">Product staging</div>
+        <h1>공간 연출<br><em>Studio.</em></h1>
+        <p class="sub">상품 <b>누끼 사진 한 장</b>이면, 거실부터 바닷가까지 <b>아홉 개의 공간</b>이 열립니다. 끌어서 위치만 잡고 그대로 저장하세요.</p>
+        <div class="cover-cta">
+          <button class="btn primary" id="openStudio">스튜디오 열기 <span aria-hidden="true">→</span></button>
+          <button class="btn ghost" id="openDeck">슬라이드로 보기</button>
+        </div>
+        <ul class="steps">
+          <li><i>01</i><span>투명 배경 PNG(누끼)를 올립니다 — 예시 상품으로 먼저 해봐도 돼요.</span></li>
+          <li><i>02</i><span>아홉 공간 중 하나를 골라 크기·위치·그림자를 맞춥니다.</span></li>
+          <li><i>03</i><span>한 장씩, 또는 아홉 장을 ZIP으로 한 번에 저장합니다.</span></li>
+        </ul>
+      </div>
+      <div class="stack" aria-hidden="true">
+        <figure class="s1"><img src="backgrounds/living.jpg" alt=""></figure>
+        <figure class="s2"><img src="backgrounds/cafe.jpg" alt=""></figure>
+        <figure class="s3"><img src="backgrounds/beach.jpg" alt=""></figure>
+        <span class="cap">9 spaces · 1 photo</span>
+      </div>
+    </div>
+    <div class="cover-foot">
+      <div><b>실내 다섯</b>거실 · 부엌 · 방 · 현관 · 화장실</div>
+      <div><b>실외 네</b>카페 · 공원 · 바닷가 · 산</div>
+      <div><b>저장 규격</b>1200 × 1500 (4:5) JPG/PNG</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STUDIO ============ -->
+<section class="screen" id="screenStudio">
+  <div class="wrap">
+    <div class="bar">
+      <h2>스튜디오</h2>
+      <span class="note">공간을 탭하면 크기·위치를 조정할 수 있어요</span>
+      <div class="grow"></div>
+      <button class="pill" id="saveAllTop">아홉 장 저장</button>
+    </div>
+
+    <div class="drop" id="drop">
+      <p class="big">상품 누끼 사진을 올려 주세요</p>
+      <p>배경이 지워진 투명 PNG가 가장 자연스러워요. 사진 앱에서 바로 고를 수 있습니다.</p>
+      <div class="acts">
+        <label class="btn primary small" for="fileInput" id="pickFile">사진 고르기</label>
+        <button class="btn ghost small" id="useSample">예시 상품으로 해보기</button>
+      </div>
+      <p class="err" id="uploadErr" hidden></p>
+      <p class="drophint">PC에서는 사진을 끌어다 놓거나, 복사한 이미지를 붙여넣기(Ctrl+V)해도 됩니다</p>
+      <p class="drophint">사진은 어디로도 전송되지 않고, 지금 쓰는 브라우저 안에서만 처리돼요</p>
+      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/*" tabindex="-1">
+    </div>
+
+    <div id="workspace" class="hidden">
+      <div class="prodbar">
+        <div class="thumb"><img id="prodThumb" alt=""></div>
+        <div class="who"><b id="prodName">상품</b><span id="prodSize"></span></div>
+        <label class="pill" for="fileInput" id="changePhoto">사진 바꾸기</label>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="note" style="color:var(--muted);font-size:12px;margin:14px 2px 0">
+        저장하면 4:5 세로(1200×1500) 이미지로 내려받아요. 배경이 남아 있으면 누끼로 다시 올려 주세요.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DECK ============ -->
+<section class="screen" id="screenDeck">
+  <div class="deck">
+    <aside class="deck-nav">
+      <div class="nav-head">
+        <span></span>
+        <b>공간 연출 스튜디오</b>
+        <p>누끼 사진 한 장으로 만든<br>아홉 개의 공간</p>
+      </div>
+      <nav class="nav-scroll" id="deckNav" aria-label="공간 목차"></nav>
+    </aside>
+    <div class="deck-main">
+      <div class="topline"><span id="partName">사진 한 장으로 배우는 공간 연출</span><span id="position">1 / 10</span></div>
+      <div class="deck-title"><span class="num" id="number">00</span><div><h1 id="title">원본</h1><div class="alias" id="alias">original</div></div></div>
+      <div id="slideBody"></div>
+      <div class="deck-foot">
+        <span class="keys">← → 로 이동</span>
+        <button class="nav-btn" id="deckFull">전체 화면</button>
+        <button class="nav-btn" id="prev">← 이전</button>
+        <button class="nav-btn solid" id="next">다음 →</button>
+      </div>
+      <div class="progress"><i id="progressBar" style="width:10%"></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EDITOR SHEET ============ -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <div class="t"><span id="sheetTitle">공간</span><small id="sheetEn">space</small></div>
+    <div class="grow" style="flex:1"></div>
+    <button class="pill" id="closeSheet">닫기</button>
+  </div>
+  <div class="sheet-body">
+    <div class="stage" id="stage">
+      <canvas id="stageCanvas" width="900" height="1125"></canvas>
+      <div class="hint" id="stageHint">끌어서 위치를 옮기세요</div>
+    </div>
+    <div class="controls">
+      <div class="ctl">
+        <label for="zoomRange"><span>크기</span><span id="zoomVal">100%</span></label>
+        <input type="range" id="zoomRange" min="30" max="220" value="100">
+      </div>
+      <div class="ctl">
+        <label for="shadowRange"><span>그림자</span><span id="shadowVal">보통</span></label>
+        <input type="range" id="shadowRange" min="0" max="150" value="100">
+      </div>
+      <div class="ctl">
+        <label for="warmRange"><span>색 온도 맞춤</span><span id="warmVal">꺼짐</span></label>
+        <input type="range" id="warmRange" min="0" max="100" value="0">
+      </div>
+      <div class="ghostline" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="pill" id="resetSpace">처음 위치로</button>
+        <button class="pill" id="saveOne">이 공간 저장</button>
+      </div>
+    </div>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn ghost small" id="sheetPrev">←</button>
+    <button class="btn primary" id="saveAll">아홉 장 모두 저장 (ZIP)</button>
+    <button class="btn ghost small" id="sheetNext">→</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================================================================
+   공간 연출 스튜디오 — 누끼 PNG를 아홉 공간 배경에 합성한다.
+   ================================================================ */
+const SPACES = [
+  {id:'living',   name:'거실',   en:'living room', scene:'실내', x:.50, y:.80, w:.27, shadow:1.0},
+  {id:'kitchen',  name:'부엌',   en:'kitchen',     scene:'실내', x:.53, y:.82, w:.28, shadow:1.0},
+  {id:'bedroom',  name:'방',     en:'bedroom',     scene:'실내', x:.62, y:.79, w:.24, shadow:.9},
+  {id:'entry',    name:'현관',   en:'entryway',    scene:'실내', x:.48, y:.80, w:.26, shadow:1.0},
+  {id:'bathroom', name:'화장실', en:'bathroom',    scene:'실내', x:.46, y:.79, w:.23, shadow:.85},
+  {id:'cafe',     name:'카페',   en:'cafe',        scene:'실외', x:.50, y:.85, w:.30, shadow:1.1},
+  {id:'park',     name:'공원',   en:'park',        scene:'실외', x:.52, y:.85, w:.29, shadow:1.1},
+  {id:'beach',    name:'바닷가', en:'beach',       scene:'실외', x:.50, y:.82, w:.28, shadow:1.15},
+  {id:'mountain', name:'산',     en:'mountain',    scene:'실외', x:.52, y:.86, w:.26, shadow:1.0},
+];
+const OUT_W = 1200, OUT_H = 1500;
+const state = { product:null, settings:{}, current:0, bg:{} };
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const el = (tag, props={}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(props)) {
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const kid of kids) if (kid) n.append(kid);
+  return n;
+};
+let toastTimer;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('on'), 2400);
+}
+const fmt = n => n.toLocaleString('ko-KR');
+function loadImage(src){
+  return new Promise((res, rej)=>{
+    const img = new Image();
+    img.onload = ()=>res(img); img.onerror = rej; img.src = src;
+  });
+}
+const defaultSet = sp => ({x:sp.x, y:sp.y, w:sp.w, zoom:1, shadow:1, warm:0});
+function getSet(sp){ return Object.assign(defaultSet(sp), state.settings[sp.id]||{}); }
+
+/* ---------- tiny IndexedDB for the product photo ---------- */
+function idb(){
+  return new Promise((res, rej)=>{
+    const r = indexedDB.open('space-studio', 1);
+    r.onupgradeneeded = ()=> r.result.createObjectStore('kv');
+    r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error);
+  });
+}
+async function idbSet(key, val){
+  const db = await idb();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction('kv','readwrite'); tx.objectStore('kv').put(val, key);
+    tx.oncomplete = res; tx.onerror = ()=>rej(tx.error);
+  });
+}
+async function idbGet(key){
+  const db = await idb();
+  return new Promise((res, rej)=>{
+    const tx = db.transaction('kv','readonly'); const q = tx.objectStore('kv').get(key);
+    q.onsuccess = ()=>res(q.result); q.onerror = ()=>rej(q.error);
+  });
+}
+
+/* ---------- product ---------- */
+async function setProductFromSource(src, name, persist=true){
+  const raw = await loadImage(src);
+  return prepareProduct(raw, name, persist);
+}
+async function setProductFromFile(file){
+  const name = (file.name || '내 상품').replace(/\.[^.]+$/, '') || '내 상품';
+  let raw = null;
+  if (window.createImageBitmap){
+    try { raw = await createImageBitmap(file); } catch(e){ raw = null; }
+  }
+  if (!raw){
+    const dataUrl = await new Promise((res, rej)=>{
+      const r = new FileReader();
+      r.onload = ()=>res(r.result);
+      r.onerror = ()=>rej(new Error('파일을 읽지 못했어요'));
+      r.readAsDataURL(file);
+    });
+    raw = await loadImage(dataUrl);
+  }
+  return prepareProduct(raw, name, true);
+}
+async function prepareProduct(raw, name, persist){
+  const rawW = raw.naturalWidth || raw.width;
+  const rawH = raw.naturalHeight || raw.height;
+  if (!rawW || !rawH) throw new Error('사진 크기를 읽지 못했어요');
+  const max = 1200;
+  const k = Math.min(1, max / Math.max(rawW, rawH));
+  const w = Math.max(1, Math.round(rawW * k));
+  const h = Math.max(1, Math.round(rawH * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const cx = c.getContext('2d'); cx.drawImage(raw, 0, 0, w, h);
+  let keyed = false;
+  try { keyed = autoKey(c); } catch(e){ keyed = false; }
+  if (keyed){
+    try{
+      const half = document.createElement('canvas');
+      half.width = Math.max(1, w >> 1); half.height = Math.max(1, h >> 1);
+      half.getContext('2d').drawImage(c, 0, 0, half.width, half.height);
+      cx.clearRect(0, 0, w, h);
+      cx.drawImage(half, 0, 0, w, h);
+    }catch(e){}
+  }
+  const box = alphaBox(cx, w, h);
+  if (!box || box.w < 4 || box.h < 4) throw new Error('상품이 보이지 않아요');
+  const out = document.createElement('canvas'); out.width = box.w; out.height = box.h;
+  out.getContext('2d').drawImage(c, box.x, box.y, box.w, box.h, 0, 0, box.w, box.h);
+  const dataUrl = out.toDataURL('image/png');
+  const img = await loadImage(dataUrl);
+  state.product = {img, w: box.w, h: box.h, name, dataUrl, transparent: box.transparent, keyed};
+  if (persist) {
+    try { await idbSet('product', {dataUrl, name}); }
+    catch(e){ /* view-only / sandboxed contexts may block storage */ }
+  }
+  paintProductBar();
+  renderGrid();
+  if ($('#screenDeck').classList.contains('on')) renderDeck();
+  return state.product;
+}
+function autoKey(canvas){
+  const w = canvas.width, h = canvas.height;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  let r = 0, g = 0, b = 0, n = 0;
+  const sample = (x, y)=>{ const i = (y*w + x)*4; r += d[i]; g += d[i+1]; b += d[i+2]; n++; };
+  for (let x = 0; x < w; x += 3){ sample(x, 0); sample(x, h-1); }
+  for (let y = 0; y < h; y += 3){ sample(0, y); sample(w-1, y); }
+  r /= n; g /= n; b /= n;
+  if (Math.min(r, g, b) < 230 || (Math.max(r, g, b) - Math.min(r, g, b)) > 14) return false;
+  const tol = 30;
+  const mask = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  let qh = 0, qt = 0;
+  const match = p => {
+    const i = p*4;
+    return Math.abs(d[i]-r) < tol && Math.abs(d[i+1]-g) < tol && Math.abs(d[i+2]-b) < tol;
+  };
+  const push = p => { if (!mask[p] && match(p)){ mask[p] = 1; queue[qt++] = p; } };
+  for (let x = 0; x < w; x++){ push(x); push((h-1)*w + x); }
+  for (let y = 0; y < h; y++){ push(y*w); push(y*w + w-1); }
+  while (qh < qt){
+    const p = queue[qh++];
+    const x = p % w, y = (p - x) / w;
+    if (x > 0) push(p-1);
+    if (x < w-1) push(p+1);
+    if (y > 0) push(p-w);
+    if (y < h-1) push(p+w);
+  }
+  let cleared = 0;
+  for (let p = 0; p < w*h; p++) if (mask[p]){ d[p*4+3] = 0; cleared++; }
+  if (cleared < w*h*0.12) return false;
+  ctx.putImageData(img, 0, 0);
+  return true;
+}
+function alphaBox(ctx, w, h){
+  const d = ctx.getImageData(0,0,w,h).data;
+  let minX=w, minY=h, maxX=-1, maxY=-1, opaqueCorner=0;
+  for (let y=0; y<h; y++){
+    const row = y*w*4;
+    for (let x=0; x<w; x++){
+      if (d[row + x*4 + 3] > 12){
+        if (x<minX) minX=x; if (x>maxX) maxX=x;
+        if (y<minY) minY=y; if (y>maxY) maxY=y;
+      }
+    }
+  }
+  if (maxX < 0) return null;
+  [[0,0],[w-1,0],[0,h-1],[w-1,h-1]].forEach(([x,y])=>{
+    if (d[(y*w+x)*4+3] > 220) opaqueCorner++;
+  });
+  return {x:minX, y:minY, w:maxX-minX+1, h:maxY-minY+1, transparent: opaqueCorner < 3};
+}
+function paintProductBar(){
+  const p = state.product;
+  if (!p) return;
+  $('#drop').classList.add('hidden');
+  $('#workspace').classList.remove('hidden');
+  $('#prodThumb').src = p.dataUrl;
+  $('#prodName').textContent = p.name || '내 상품';
+  $('#prodSize').textContent = p.keyed ? '흰 배경 자동 제거됨 · ' + p.w + '×' + p.h : p.transparent ? '누끼 PNG · 투명 배경' : '배경이 남아 있을 수 있어요 · ' + p.w + '×' + p.h;
+}
+
+/* ---------- compositing ---------- */
+function drawCover(ctx, img, W, H){
+  const k = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+  const w = img.naturalWidth * k, h = img.naturalHeight * k;
+  ctx.drawImage(img, (W - w)/2, (H - h)/2, w, h);
+}
+function composite(ctx, W, H, sp, set, opts={}){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#e9e4d4'; ctx.fillRect(0,0,W,H);
+  const bg = state.bg[sp.id];
+  if (bg) drawCover(ctx, bg, W, H);
+
+  const p = state.product;
+  if (!p) return;
+
+  const scale = (W * set.w * set.zoom) / p.w;
+  let dw = p.w * scale, dh = p.h * scale;
+  const maxH = H * 0.72;
+  if (dh > maxH){ const k2 = maxH/dh; dw*=k2; dh*=k2; }
+  let x = W * set.x - dw/2;
+  let y = H * set.y - dh;
+  x = Math.min(Math.max(x, -dw*0.35), W - dw*0.65);
+  y = Math.min(Math.max(y, H*0.06), H*1.02);
+
+  if (set.shadow > 0.02) drawShadow(ctx, x + dw/2, y + dh, dw, set.shadow * (sp.shadow||1));
+  ctx.drawImage(tintedProduct(dw, dh, set.warm), x, y, dw, dh);
+}
+
+let prodCache = {key:null, canvas:null};
+function tintedProduct(dw, dh, warm){
+  const key = `${Math.round(dw)}x${Math.round(dh)}x${(warm||0).toFixed(2)}`;
+  if (prodCache.key === key) return prodCache.canvas;
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(dw)); c.height = Math.max(1, Math.round(dh));
+  const x = c.getContext('2d');
+  x.drawImage(state.product.img, 0, 0, c.width, c.height);
+  if ((warm || 0) > 0.02){
+    x.globalCompositeOperation = 'source-atop';
+    x.globalAlpha = 0.17 * warm;
+    const g = x.createLinearGradient(0, 0, c.width*0.7, c.height);
+    g.addColorStop(0, '#fff1da');
+    g.addColorStop(1, '#c6d3e6');
+    x.fillStyle = g;
+    x.fillRect(0, 0, c.width, c.height);
+    x.globalAlpha = 1;
+    x.globalCompositeOperation = 'source-over';
+  }
+  prodCache = {key, canvas:c};
+  return c;
+}
+function softEllipse(ctx, cx, cy, rx, ry, color, stops){
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0,0,0,0,0,rx);
+  stops.forEach(([at, a])=>g.addColorStop(at, `rgba(${color},${a})`));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0,0,rx,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function drawShadow(ctx, cx, bottom, dw, strength){
+  const wide = Math.min(0.34, 0.30 * strength);
+  softEllipse(ctx, cx, bottom - dw*0.02, Math.max(12, dw*0.55), Math.max(6, dw*0.105), '26,19,14',
+    [[0, wide], [0.45, wide*0.62], [0.78, wide*0.18], [1, 0]]);
+  const tight = Math.min(0.46, 0.34 * strength);
+  softEllipse(ctx, cx, bottom - dw*0.005, Math.max(8, dw*0.32), Math.max(3, dw*0.032), '22,16,12',
+    [[0, tight], [0.55, tight*0.5], [1, 0]]);
+}
+
+/* ---------- background loading ---------- */
+async function loadBackgrounds(){
+  await Promise.all(SPACES.map(async sp=>{
+    try { state.bg[sp.id] = await loadImage(`backgrounds/${sp.id}.jpg`); }
+    catch(e){ state.bg[sp.id] = null; }
+  }));
+}
+
+/* ---------- studio grid ---------- */
+function renderGrid(){
+  const grid = $('#grid');
+  grid.textContent = '';
+  if (!state.product) return;
+  SPACES.forEach(sp=>{
+    const cv = el('canvas'); cv.width = 360; cv.height = 450;
+    const ctx = cv.getContext('2d');
+    composite(ctx, 360, 450, sp, getSet(sp));
+    const badge = el('span', {class:'badge', text:sp.scene});
+    const meta = el('div', {class:'meta'}, el('span',{text:sp.name}), el('span',{class:'en',text:sp.en}));
+    const card = el('button', {class:'card', onclick:()=>openSheet(SPACES.indexOf(sp))}, cv, badge, meta);
+    grid.append(card);
+  });
+}
+
+/* ---------- editor ---------- */
+let editing = -1, dragging = null;
+function openSheet(index){
+  if (!state.product) return;
+  editing = index;
+  const sp = SPACES[index];
+  $('#sheetTitle').textContent = sp.name;
+  $('#sheetEn').textContent = sp.en;
+  const set = getSet(sp);
+  $('#zoomRange').value = Math.round(set.zoom*100);
+  $('#shadowRange').value = Math.round(set.shadow*100);
+  $('#warmRange').value = Math.round(set.warm*100);
+  syncLabels();
+  $('#sheet').classList.add('on');
+  document.body.classList.add('locked');
+  paintStage();
+  setTimeout(()=>$('#stageHint').style.opacity = '0', 2600);
+}
+function closeSheet(){
+  $('#sheet').classList.remove('on');
+  document.body.classList.remove('locked');
+  editing = -1;
+  renderGrid();
+}
+function syncLabels(){
+  $('#zoomVal').textContent = $('#zoomRange').value + '%';
+  const s = +$('#shadowRange').value;
+  $('#shadowVal').textContent = s === 0 ? '없음' : s < 70 ? '옅게' : s < 130 ? '보통' : '진하게';
+  const w = +$('#warmRange').value;
+  $('#warmVal').textContent = w === 0 ? '꺼짐' : w < 40 ? '살짝' : w < 80 ? '켜짐' : '강하게';
+}
+function paintStage(){
+  if (editing < 0) return;
+  const cv = $('#stageCanvas');
+  const ctx = cv.getContext('2d');
+  composite(ctx, cv.width, cv.height, SPACES[editing], getSet(SPACES[editing]));
+}
+function persistSpace(index){
+  const sp = SPACES[index];
+  const set = getSet(sp);
+  state.settings[sp.id] = set;
+  try { localStorage.setItem('ss.set.' + sp.id, JSON.stringify(set)); } catch(e){}
+}
+
+/* drag on the stage */
+(function bindDrag(){
+  const stage = $('#stage');
+  stage.addEventListener('pointerdown', e=>{
+    if (editing < 0) return;
+    const cv = $('#stageCanvas');
+    const rect = cv.getBoundingClientRect();
+    const sp = SPACES[editing];
+    const set = getSet(sp);
+    const p = state.product;
+    const dw = cv.width * set.w * set.zoom;
+    const dh = dw * (p.h / p.w);
+    const px = cv.width * set.x - dw/2, py = cv.height * set.y - dh;
+    const cx = (e.clientX - rect.left) / rect.width * cv.width;
+    const cy = (e.clientY - rect.top) / rect.height * cv.height;
+    const inside = cx > px - dw*0.15 && cx < px + dw*1.15 && cy > py - dh*0.15 && cy < py + dh*1.15;
+    dragging = {startX:e.clientX, startY:e.clientY, baseX:set.x, baseY:set.y, rect, active:true};
+    stage.setPointerCapture(e.pointerId);
+    $('#stageHint').style.opacity = '0';
+  });
+  stage.addEventListener('pointermove', e=>{
+    if (!dragging || !dragging.active || editing < 0) return;
+    const sp = SPACES[editing];
+    const set = getSet(sp);
+    const dx = (e.clientX - dragging.startX) / dragging.rect.width;
+    const dy = (e.clientY - dragging.startY) / dragging.rect.height;
+    set.x = Math.min(1.2, Math.max(-0.2, dragging.baseX + dx));
+    set.y = Math.min(1.05, Math.max(0.15, dragging.baseY + dy));
+    state.settings[sp.id] = set;
+    paintStage();
+  });
+  const end = ()=>{ if (dragging && editing >= 0) persistSpace(editing); dragging = null; };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+})();
+
+/* ---------- export ---------- */
+function exportCanvas(sp, set){
+  const c = document.createElement('canvas'); c.width = OUT_W; c.height = OUT_H;
+  composite(c.getContext('2d'), OUT_W, OUT_H, sp, set);
+  return c;
+}
+function canvasToBlob(canvas, type='image/png', quality){
+  return new Promise(res=>canvas.toBlob(res, type, quality));
+}
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = el('a', {href:url, download:filename});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 60000);
+}
+async function saveOne(){
+  if (editing < 0) return;
+  const sp = SPACES[editing];
+  const blob = await canvasToBlob(exportCanvas(sp, getSet(sp)));
+  downloadBlob(blob, `공간연출_${sp.name}_${today()}.png`);
+  toast(`${sp.name} 한 장을 저장했어요`);
+}
+async function saveAll(){
+  if (!state.product) { toast('먼저 상품 사진을 올려 주세요'); return; }
+  toast('아홉 장을 만드는 중이에요…');
+  const files = [];
+  for (const sp of SPACES){
+    const blob = await canvasToBlob(exportCanvas(sp, getSet(sp)), 'image/jpeg', 0.92);
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    files.push({name: `${SPACES.indexOf(sp)+1}_${sp.name}.jpg`, bytes: buf});
+  }
+  const zip = zipStore(files);
+  downloadBlob(zip, `공간연출_9장_${today()}.zip`);
+  toast('아홉 장을 ZIP으로 묶었어요');
+}
+const today = ()=>{ const d=new Date(); return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`; };
+
+/* ---------- minimal ZIP (store) ---------- */
+function crc32(buf){
+  let crc = 0xFFFFFFFF;
+  for (let i=0;i<buf.length;i++){
+    let c = (crc ^ buf[i]) & 0xFF;
+    for (let k=0;k<8;k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    crc = (crc >>> 8) ^ c;
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files){
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let offset = 0;
+  const d = new Date();
+  const time = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF;
+  const date = (((d.getFullYear()-1980) << 9) | ((d.getMonth()+1) << 5) | d.getDate()) & 0xFFFF;
+  files.forEach(f=>{
+    const nameB = enc.encode(f.name);
+    const data = f.bytes;
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + nameB.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, time, true); lv.setUint16(12, date, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameB.length, true); lv.setUint16(28, 0, true);
+    local.set(nameB, 30);
+    parts.push(local, data);
+    const cd = new Uint8Array(46 + nameB.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true);
+    cv.setUint16(12, time, true); cv.setUint16(14, date, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameB.length, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameB, 46);
+    central.push(cd);
+    offset += local.length + data.length;
+  });
+  const centralSize = central.reduce((a,b)=>a+b.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], {type:'application/zip'});
+}
+
+/* ---------- deck ---------- */
+function buildNav(){
+  const nav = $('#deckNav');
+  nav.textContent = '';
+  SPACES.forEach((sp, i)=>{
+    const b = el('button', {onclick:()=>goSlide(i+1)},
+      el('span', {class:'n', text:String(i+1).padStart(2,'0')}),
+      el('span', {class:'t', text:sp.name}));
+    nav.append(b);
+  });
+  const original = el('button', {onclick:()=>goSlide(0)},
+    el('span', {class:'n', text:'00'}), el('span', {class:'t', text:'원본'}));
+  nav.prepend(original);
+}
+function renderDeck(){
+  buildNav();
+  goSlide(state.current);
+}
+function goSlide(index){
+  const total = SPACES.length + 1;
+  state.current = Math.max(0, Math.min(total-1, index));
+  const nav = [...$('#deckNav').children];
+  nav.forEach((b,i)=> i === state.current ? b.setAttribute('aria-current','step') : b.removeAttribute('aria-current'));
+  $('#position').textContent = `${state.current + 1} / ${total}`;
+  $('#progressBar').style.width = `${(state.current + 1) / total * 100}%`;
+  $('#prev').disabled = state.current === 0;
+  $('#next').disabled = state.current === total - 1;
+
+  const body = $('#slideBody');
+  body.textContent = '';
+  const p = state.product;
+
+  if (! p){
+    $('#number').textContent = '00';
+    $('#title').textContent = '원본';
+    $('#alias').textContent = 'original';
+    body.append(el('div', {class:'empty-deck', text:'스튜디오에서 상품 사진을 먼저 올려 주세요.'}));
+    return;
+  }
+
+  if (state.current === 0){
+    const sp = SPACES[0];
+    $('#number').textContent = '00';
+    $('#title').textContent = '원본';
+    $('#alias').textContent = 'original';
+    const card = el('div', {class:'photo'}, el('span', {class:'tag', text:'원본'}), el('img', {src:p.dataUrl, alt:'상품 원본'}));
+    body.append(el('div', {class:'slide'}, card));
+    return;
+  }
+
+  const sp = SPACES[state.current - 1];
+  const set = getSet(sp);
+  $('#number').textContent = String(state.current).padStart(2,'0');
+  $('#title').textContent = sp.name + ' 연출';
+  $('#alias').textContent = sp.en + ' · ' + sp.scene;
+
+  const left = el('div', {class:'photo thumb'}, el('span', {class:'tag', text:'원본'}), el('img', {src:p.dataUrl, alt:'상품 원본'}));
+  const cv = el('canvas'); cv.width = 900; cv.height = 1125;
+  composite(cv.getContext('2d'), 900, 1125, sp, set);
+  const right = el('div', {class:'photo result veiled'}, el('span', {class:'tag', text:'공간 연출'}), cv,
+    el('button', {class:'reveal', onclick:()=>{
+      right.classList.add('shown');
+      right.classList.remove('veiled');
+    }},
+      el('span', {class:'plus', text:'+'}),
+      el('span', {class:'q', text:'이 공간에서 어떻게 보일까요?'}),
+      el('span', {class:'cta', text:'눌러서 결과 보기'})));
+  body.append(el('div', {class:'slide'}, left, right));
+}
+
+/* ---------- screens ---------- */
+function show(name){
+  ['Cover','Studio','Deck'].forEach(n=>{
+    $('#screen' + n).classList.toggle('on', n === name);
+  });
+  const isCover = name === 'Cover';
+  $('#toStudio').hidden = isCover;
+  $('#toDeck').hidden = isCover;
+  $('#toCover').hidden = isCover;
+  window.scrollTo({top:0, behavior:'instant'});
+  if (name === 'Studio') renderGrid();
+  if (name === 'Deck') renderDeck();
+}
+
+/* ---------- wiring ---------- */
+$('#openStudio').onclick = ()=>show('Studio');
+$('#openDeck').onclick = ()=>show('Deck');
+$('#toStudio').onclick = ()=>show('Studio');
+$('#toDeck').onclick = ()=>show('Deck');
+$('#toCover').onclick = ()=>show('Cover');
+
+function uploadError(err){
+  const box = $('#uploadErr');
+  box.hidden = false;
+  box.textContent = '사진을 불러오지 못했어요: ' + ((err && err.message) || '알 수 없는 오류') + ' — 사진을 끌어다 놓거나 다른 파일로 다시 시도해 주세요.';
+  toast('사진을 불러오지 못했어요');
+}
+async function handleFile(file){
+  if (!file) return;
+  if (!/^image\//.test(file.type || '') && !/\.(png|jpe?g|webp|heic|heif)$/i.test(file.name || '')){
+    uploadError(new Error('이미지 파일이 아니에요'));
+    return;
+  }
+  $('#uploadErr').hidden = true;
+  toast('사진을 처리하는 중이에요…');
+  try{
+    await setProductFromFile(file);
+    toast(state.product.keyed ? '흰 배경을 자동으로 지우고 누끼로 만들었어요' : state.product.transparent ? '누끼 사진을 불러왔어요' : '사진을 불러왔어요 — 배경이 남아 있으면 누끼 PNG로 올려 주세요');
+  }catch(err){ uploadError(err); }
+}
+$('#fileInput').onchange = async e=>{
+  const f = e.target.files && e.target.files[0];
+  await handleFile(f);
+  e.target.value = '';
+};
+document.addEventListener('dragover', e=>{ e.preventDefault(); $('#drop').classList.add('over'); });
+document.addEventListener('dragleave', e=>{ if (e.relatedTarget === null) $('#drop').classList.remove('over'); });
+document.addEventListener('drop', async e=>{
+  e.preventDefault();
+  $('#drop').classList.remove('over');
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) await handleFile(f);
+});
+document.addEventListener('paste', async e=>{
+  const items = (e.clipboardData && e.clipboardData.items) || [];
+  for (const it of items){
+    if (it.kind === 'file' && /^image\//.test(it.type)){
+      const f = it.getAsFile();
+      if (f){ e.preventDefault(); await handleFile(f); return; }
+    }
+  }
+});
+$('#useSample').onclick = async ()=>{
+  try{
+    await setProductFromSource('sample.png', '예시 상품', false);
+    toast('예시 상품으로 시작합니다');
+  }catch(e){ toast('예시 상품을 불러오지 못했어요'); }
+};
+
+$('#closeSheet').onclick = closeSheet;
+$('#saveOne').onclick = saveOne;
+$('#saveAll').onclick = saveAll;
+$('#saveAllTop').onclick = saveAll;
+$('#resetSpace').onclick = ()=>{
+  if (editing < 0) return;
+  const sp = SPACES[editing];
+  delete state.settings[sp.id];
+  try { localStorage.removeItem('ss.set.' + sp.id); } catch(e){}
+  $('#zoomRange').value = 100; $('#shadowRange').value = 100; $('#warmRange').value = 0;
+  syncLabels(); paintStage();
+  toast('처음 위치로 돌렸어요');
+};
+$('#sheetPrev').onclick = ()=>{ if (editing > 0) { persistSpace(editing); openSheet(editing - 1); } };
+$('#sheetNext').onclick = ()=>{ if (editing < SPACES.length - 1) { persistSpace(editing); openSheet(editing + 1); } };
+
+['zoom','shadow','warm'].forEach(k=>{
+  const r = $('#' + k + 'Range');
+  r.addEventListener('input', ()=>{
+    if (editing < 0) return;
+    const sp = SPACES[editing];
+    const set = getSet(sp);
+    if (k === 'zoom') set.zoom = r.value / 100;
+    if (k === 'shadow') set.shadow = r.value / 100;
+    if (k === 'warm') set.warm = r.value / 100;
+    state.settings[sp.id] = set;
+    syncLabels(); paintStage();
+  });
+  r.addEventListener('change', ()=>{ if (editing >= 0) persistSpace(editing); });
+});
+
+$('#prev').onclick = ()=>goSlide(state.current - 1);
+$('#next').onclick = ()=>goSlide(state.current + 1);
+$('#deckFull').onclick = async ()=>{
+  try{
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  }catch(e){ toast('이 화면에서는 전체 화면을 쓸 수 없어요'); }
+};
+document.addEventListener('keydown', e=>{
+  if (! $('#screenDeck').classList.contains('on')) return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); goSlide(state.current + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); goSlide(state.current - 1); }
+});
+window.addEventListener('scroll', ()=>{
+  $('#mast').classList.toggle('scrolled', window.scrollY > 6);
+}, {passive:true});
+
+/* ---------- boot ---------- */
+(async function boot(){
+  try{
+    SPACES.forEach(sp=>{
+      const raw = localStorage.getItem('ss.set.' + sp.id);
+      if (raw) state.settings[sp.id] = JSON.parse(raw);
+    });
+  }catch(e){}
+  await loadBackgrounds();
+  try{
+    const saved = await idbGet('product');
+    if (saved && saved.dataUrl){
+      const img = await loadImage(saved.dataUrl);
+      state.product = {img, w:img.naturalWidth, h:img.naturalHeight, name:saved.name, dataUrl:saved.dataUrl, transparent:true};
+    }
+  }catch(e){}
+  if (state.product){ paintProductBar(); renderGrid(); }
+  buildNav();
+})();
+</script>
+</body>
+</html>
