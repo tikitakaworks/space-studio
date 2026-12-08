@@ -313,6 +313,7 @@
   .lb-panel{padding:10px 16px calc(env(safe-area-inset-bottom) + 14px); color:#fff}
   .lb-row{display:flex; align-items:center; gap:8px}
   .lb-row #lbCount{font-size:12px; opacity:.7; font-variant-numeric:tabular-nums}
+  .lb-hint{margin:8px 0 0; font-size:11.5px; color:rgba(255,255,255,.55); text-align:left}
   .lb-prompt{margin-top:10px; max-height:30vh; overflow:auto; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); border-radius:12px; padding:12px 14px; font-size:12.5px; line-height:1.65; white-space:pre-wrap; color:#e9eef2; text-align:left}
 
   /* ---------- toast ---------- */
@@ -436,10 +437,11 @@
     <div class="lb-row">
       <span id="lbCount">1 / 9</span>
       <div style="flex:1"></div>
-      <button class="lb-btn" id="lbPromptToggle">프롬프트 보기</button>
-      <button class="lb-btn solid" id="lbCopy">프롬프트 복사</button>
+      <button class="lb-btn" id="lbPromptToggle">프롬프트 접기</button>
+      <button class="lb-btn solid" id="lbCopy">복사</button>
     </div>
-    <div class="lb-prompt" id="lbPrompt" hidden></div>
+    <div class="lb-prompt" id="lbPrompt"></div>
+    <p class="lb-hint">복사 버튼이 안 되면 프롬프트를 길게 눌러 복사해 주세요</p>
   </div>
 </div>
 
@@ -997,8 +999,8 @@ function showScene(){
   $('#lbCount').textContent = (lbScene + 1) + ' / ' + p.scenes.length;
   const box = $('#lbPrompt');
   box.textContent = s.prompt;
-  box.hidden = true;
-  $('#lbPromptToggle').textContent = '프롬프트 보기';
+  box.hidden = false;
+  $('#lbPromptToggle').textContent = '프롬프트 접기';
 }
 function closeLightbox(){
   $('#lightbox').classList.remove('on');
@@ -1049,7 +1051,7 @@ $('#lbNext').onclick = ()=>stepScene(1);
 $('#lbPromptToggle').onclick = ()=>{
   const box = $('#lbPrompt');
   box.hidden = !box.hidden;
-  $('#lbPromptToggle').textContent = box.hidden ? '프롬프트 보기' : '프롬프트 감추기';
+  $('#lbPromptToggle').textContent = box.hidden ? '프롬프트 보기' : '프롬프트 접기';
 };
 $('#lbCopy').onclick = async ()=>{
   const ok = await copyText($('#lbPrompt').textContent);
