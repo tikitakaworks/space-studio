@@ -359,7 +359,6 @@
       <p class="err" id="uploadErr" hidden></p>
       <p class="drophint">PC에서는 사진을 끌어다 놓거나, 복사한 이미지를 붙여넣기(Ctrl+V)해도 됩니다</p>
       <p class="drophint">사진은 어디로도 전송되지 않고, 지금 쓰는 브라우저 안에서만 처리돼요</p>
-      <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/*" tabindex="-1">
     </div>
 
     <div id="workspace" class="hidden">
@@ -440,6 +439,7 @@
   </div>
 </div>
 
+<input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/*" tabindex="-1" aria-label="상품 사진 선택">
 <div class="toast" id="toast"></div>
 
 <script>
